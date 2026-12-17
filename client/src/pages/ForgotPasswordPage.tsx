@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link } from "react-router-dom"
-import { BrandLogo } from "../components/BrandLogo"
+import { AuthShell } from "../components/AuthShell"
 import { forgotPassword } from "../services/api"
 
 export function ForgotPasswordPage() {
@@ -24,43 +24,36 @@ export function ForgotPasswordPage() {
   }
 
   return (
-    <div className="auth">
-      <div className="auth__card">
-        <div className="auth__logo">
-          <BrandLogo />
+    <AuthShell title="Forgot your password?" subtitle="Enter your email and we'll send you a link to reset it.">
+
+      {sent ? (
+        <div className="auth__success">
+          <p>If this email is registered, you will receive a reset link shortly.</p>
+          <Link className="auth__link" to="/login">Back to login</Link>
         </div>
-        <h1 className="auth__title">AskMyDocs</h1>
-        <p className="auth__subtitle">Forgot your password?</p>
+      ) : (
+        <form className="auth__form" onSubmit={handleSubmit}>
+          <label className="auth__label">
+            Email
+            <input
+              className="auth__input"
+              type="email"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              required
+              autoFocus
+            />
+          </label>
 
-        {sent ? (
-          <div className="auth__success">
-            <p>If this email is registered, you will receive a reset link shortly.</p>
-            <Link className="auth__link" to="/login">Back to login</Link>
-          </div>
-        ) : (
-          <form className="auth__form" onSubmit={handleSubmit}>
-            <label className="auth__label">
-              Email
-              <input
-                className="auth__input"
-                type="email"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                required
-                autoFocus
-              />
-            </label>
+          {error && <p className="auth__error">{error}</p>}
 
-            {error && <p className="auth__error">{error}</p>}
+          <button className="auth__submit" type="submit" disabled={loading}>
+            {loading ? "Sending..." : "Send reset link"}
+          </button>
 
-            <button className="auth__submit" type="submit" disabled={loading}>
-              {loading ? "Sending..." : "Send reset link"}
-            </button>
-
-            <Link className="auth__link" to="/login">Back to login</Link>
-          </form>
-        )}
-      </div>
-    </div>
+          <Link className="auth__link" to="/login">Back to login</Link>
+        </form>
+      )}
+    </AuthShell>
   )
 }

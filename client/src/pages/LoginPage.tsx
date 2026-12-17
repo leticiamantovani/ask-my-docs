@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link, useLocation, useNavigate } from "react-router-dom"
-import { BrandLogo } from "../components/BrandLogo"
+import { AuthShell } from "../components/AuthShell"
 import { login, register } from "../services/api"
 
 export function LoginPage() {
@@ -46,96 +46,92 @@ export function LoginPage() {
   }
 
   return (
-    <div className="auth">
-      <div className="auth__card">
-        <div className="auth__logo">
-          <BrandLogo />
-        </div>
-        <h1 className="auth__title">AskMyDocs</h1>
+    <AuthShell
+      title={mode === "login" ? "Welcome back" : "Create your account"}
+      subtitle={mode === "login" ? "Sign in to continue to your documents." : "It takes less than a minute."}
+    >
+      {successMessage && <p className="auth__success-msg">{successMessage}</p>}
 
-        {successMessage && <p className="auth__success-msg">{successMessage}</p>}
+      <div className="auth__tabs">
+        <button
+          className={`auth__tab ${mode === "login" ? "auth__tab--active" : ""}`}
+          onClick={() => switchMode("login")}
+          type="button"
+        >
+          Login
+        </button>
+        <button
+          className={`auth__tab ${mode === "register" ? "auth__tab--active" : ""}`}
+          onClick={() => switchMode("register")}
+          type="button"
+        >
+          Register
+        </button>
+      </div>
 
-        <div className="auth__tabs">
-          <button
-            className={`auth__tab ${mode === "login" ? "auth__tab--active" : ""}`}
-            onClick={() => switchMode("login")}
-            type="button"
-          >
-            Login
-          </button>
-          <button
-            className={`auth__tab ${mode === "register" ? "auth__tab--active" : ""}`}
-            onClick={() => switchMode("register")}
-            type="button"
-          >
-            Register
-          </button>
-        </div>
-
-        <form className="auth__form" onSubmit={handleSubmit}>
-          {mode === "register" && (
-            <label className="auth__label">
-              Name
-              <input
-                className="auth__input"
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                required
-                autoFocus
-                placeholder="Your name"
-              />
-            </label>
-          )}
-
+      <form className="auth__form" onSubmit={handleSubmit}>
+        {mode === "register" && (
           <label className="auth__label">
-            Email
+            Name
             <input
               className="auth__input"
-              type="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
               required
-              autoFocus={mode === "login"}
+              autoFocus
+              placeholder="Your name"
             />
           </label>
+        )}
 
+        <label className="auth__label">
+          Email
+          <input
+            className="auth__input"
+            type="email"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+            required
+            autoFocus={mode === "login"}
+          />
+        </label>
+
+        <label className="auth__label">
+          Password
+          <input
+            className="auth__input"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+          />
+        </label>
+
+        {mode === "register" && (
           <label className="auth__label">
-            Password
+            Confirm password
             <input
               className="auth__input"
               type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
+              value={confirm}
+              onChange={(e) => setConfirm(e.target.value)}
               required
             />
           </label>
+        )}
 
-          {mode === "register" && (
-            <label className="auth__label">
-              Confirm password
-              <input
-                className="auth__input"
-                type="password"
-                value={confirm}
-                onChange={(e) => setConfirm(e.target.value)}
-                required
-              />
-            </label>
-          )}
+        {error && <p className="auth__error">{error}</p>}
 
-          {error && <p className="auth__error">{error}</p>}
+        <button className="auth__submit" type="submit" disabled={loading}>
+          {loading ? "Loading..." : mode === "login" ? "Login" : "Create account"}
+        </button>
 
-          <button className="auth__submit" type="submit" disabled={loading}>
-            {loading ? "Loading..." : mode === "login" ? "Login" : "Create account"}
-          </button>
-
-          {mode === "login" && (
-            <Link className="auth__link" to="/forgot-password">Forgot your password?</Link>
-          )}
-        </form>
-      </div>
+        {mode === "login" && (
+          <Link className="auth__link" to="/forgot-password">Forgot your password?</Link>
+        )}
+      </form>
       <p className="auth__made-with">made with <span>♥</span> by Leticia</p>
-    </div>
+    </AuthShell>
   )
 }

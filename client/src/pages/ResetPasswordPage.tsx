@@ -1,6 +1,6 @@
 import { useState } from "react"
 import { Link, useNavigate, useSearchParams } from "react-router-dom"
-import { BrandLogo } from "../components/BrandLogo"
+import { AuthShell } from "../components/AuthShell"
 import { resetPassword } from "../services/api"
 
 export function ResetPasswordPage() {
@@ -33,57 +33,48 @@ export function ResetPasswordPage() {
 
   if (!token) {
     return (
-      <div className="auth">
-        <div className="auth__card">
-          <p className="auth__error">Invalid reset link.</p>
-          <Link className="auth__link" to="/login">Back to login</Link>
-        </div>
-      </div>
+      <AuthShell title="Link not valid" subtitle="This reset link is missing or incomplete. Request a new one from the login page.">
+        <p className="auth__error">Invalid reset link.</p>
+        <Link className="auth__link" to="/login">Back to login</Link>
+      </AuthShell>
     )
   }
 
   return (
-    <div className="auth">
-      <div className="auth__card">
-        <div className="auth__logo">
-          <BrandLogo />
-        </div>
-        <h1 className="auth__title">AskMyDocs</h1>
-        <p className="auth__subtitle">New password</p>
+    <AuthShell title="Choose a new password" subtitle="Use at least 6 characters.">
 
-        <form className="auth__form" onSubmit={handleSubmit}>
-          <label className="auth__label">
-            New password
-            <input
-              className="auth__input"
-              type="password"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              required
-              autoFocus
-              minLength={6}
-            />
-          </label>
+      <form className="auth__form" onSubmit={handleSubmit}>
+        <label className="auth__label">
+          New password
+          <input
+            className="auth__input"
+            type="password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+            required
+            autoFocus
+            minLength={6}
+          />
+        </label>
 
-          <label className="auth__label">
-            Confirm password
-            <input
-              className="auth__input"
-              type="password"
-              value={confirm}
-              onChange={(e) => setConfirm(e.target.value)}
-              required
-              minLength={6}
-            />
-          </label>
+        <label className="auth__label">
+          Confirm password
+          <input
+            className="auth__input"
+            type="password"
+            value={confirm}
+            onChange={(e) => setConfirm(e.target.value)}
+            required
+            minLength={6}
+          />
+        </label>
 
-          {error && <p className="auth__error">{error}</p>}
+        {error && <p className="auth__error">{error}</p>}
 
-          <button className="auth__submit" type="submit" disabled={loading}>
-            {loading ? "Saving..." : "Reset password"}
-          </button>
-        </form>
-      </div>
-    </div>
+        <button className="auth__submit" type="submit" disabled={loading}>
+          {loading ? "Saving..." : "Reset password"}
+        </button>
+      </form>
+    </AuthShell>
   )
 }

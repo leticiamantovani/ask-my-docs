@@ -60,25 +60,26 @@ export function BugReportButton({ trigger }: Props) {
           <div className="modal bug-modal" onClick={(e) => e.stopPropagation()}>
             {step === "done" ? (
               <>
-                <div className="bug-modal__success-icon">
-                  <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
-                    <polyline points="22 4 12 14.01 9 11.01"/>
+                <div className="bug-modal__success-icon" aria-hidden="true">
+                  <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+                    <polyline points="20 6 9 17 4 12" />
                   </svg>
                 </div>
                 <h2 className="modal__title">Report sent!</h2>
                 <p className="modal__description">Thank you, we'll look into it as soon as possible.</p>
                 <div className="modal__actions">
-                  <button className="modal__confirm" style={{background:"var(--accent)"}} onClick={() => setStep("idle")}>Done</button>
+                  <button className="modal__confirm modal__confirm--primary" onClick={() => setStep("idle")}>Done</button>
                 </div>
               </>
             ) : (
               <>
                 <div className="bug-modal__header">
-                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
-                    <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z"/>
-                    <path d="M12 8v4M12 16h.01"/>
-                  </svg>
+                  <span className="bug-modal__icon" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                      <path d="M9 7a3 3 0 0 0-3 3v5a6 6 0 0 0 12 0v-5a3 3 0 0 0-3-3H9z"/>
+                      <path d="M9 7H5l-2 3h2"/><path d="M15 7h4l2 3h-2"/><path d="M12 20v2"/>
+                    </svg>
+                  </span>
                   <h2 className="modal__title">Report a bug</h2>
                 </div>
                 <p className="modal__description">Something not working? Let us know and we'll fix it.</p>
@@ -109,7 +110,7 @@ export function BugReportButton({ trigger }: Props) {
                   {error && <p className="auth__error">{error}</p>}
                   <div className="modal__actions">
                     <button type="button" className="modal__cancel" onClick={close}>Cancel</button>
-                    <button type="submit" className="modal__confirm" style={{background:"var(--accent)"}} disabled={step === "sending"}>
+                    <button type="submit" className="modal__confirm modal__confirm--primary" disabled={step === "sending"}>
                       {step === "sending" ? "Sending…" : "Send report"}
                     </button>
                   </div>

@@ -3,9 +3,10 @@ import { type KeyboardEvent, useRef, useState } from "react"
 interface Props {
   onSend: (message: string) => void
   disabled: boolean
+  placeholder?: string
 }
 
-export function ChatInput({ onSend, disabled }: Props) {
+export function ChatInput({ onSend, disabled, placeholder = "Ask anything about this document…" }: Props) {
   const [value, setValue] = useState("")
   const textareaRef = useRef<HTMLTextAreaElement>(null)
 
@@ -34,26 +35,33 @@ export function ChatInput({ onSend, disabled }: Props) {
   }
 
   return (
-    <div className="chat-input">
-      <textarea
-        ref={textareaRef}
-        value={value}
-        onChange={handleInput}
-        onKeyDown={handleKeyDown}
-        placeholder="Ask anything about this document…"
-        rows={1}
-        disabled={disabled}
-      />
-      <button
-        className="chat-input__send"
-        onClick={submit}
-        disabled={disabled || !value.trim()}
-        title="Send"
-      >
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
-          <path d="M12 19V5M5 12l7-7 7 7" />
-        </svg>
-      </button>
+    <div className="chat-input-wrap">
+      <div className="chat-input">
+        <textarea
+          ref={textareaRef}
+          value={value}
+          onChange={handleInput}
+          onKeyDown={handleKeyDown}
+          placeholder={placeholder}
+          aria-label="Your question"
+          rows={1}
+          disabled={disabled}
+        />
+        <button
+          className="chat-input__send"
+          onClick={submit}
+          disabled={disabled || !value.trim()}
+          title="Send"
+          aria-label="Send"
+        >
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 19V5M5 12l7-7 7 7" />
+          </svg>
+        </button>
+      </div>
+      <p className="chat-input__hint">
+        <kbd>Enter</kbd> to send · <kbd>Shift</kbd> + <kbd>Enter</kbd> for a new line
+      </p>
     </div>
   )
 }

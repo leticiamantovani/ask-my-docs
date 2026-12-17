@@ -15,6 +15,12 @@ import { ResetPasswordPage } from "./pages/ResetPasswordPage"
 import { deleteConversation, deleteDocument, getMe, isAuthenticated, listConversations, listDocuments, logout } from "./services/api"
 import type { Conversation, Document, Message } from "./types"
 
+const SUGGESTIONS = [
+  "Summarize this document",
+  "What are the key points?",
+  "Explain the main conclusions",
+]
+
 function ProtectedRoute({ children }: { children: React.ReactNode }) {
   if (!isAuthenticated()) return <Navigate to="/login" replace />
   return <>{children}</>
@@ -27,6 +33,7 @@ function ChatPage() {
   const [sidebarLoading, setSidebarLoading] = useState(false)
   const [systemMessages, setSystemMessages] = useState<Message[]>([])
   const [userName, setUserName] = useState<string | null>(null)
+  const [sidebarOpen, setSidebarOpen] = useState(false)
 
   const [sessionKey, setSessionKey] = useState(() => `new-${Date.now()}`)
   const [sessionConversationId, setSessionConversationId] = useState<string | null>(null)
@@ -101,6 +108,8 @@ function ChatPage() {
 
   const allMessages = [...systemMessages, ...messages]
   const isEmpty = allMessages.length === 0 && !historyLoading
+  const activeDocument = documents.find((d) => d.id === activeDocumentId) ?? null
+  const inputDisabled = loading || historyLoading || !activeDocumentId
 
   return (
     <div className="layout">
@@ -113,20 +122,28 @@ function ChatPage() {
         onDelete={handleDeleteConversation}
         loading={sidebarLoading}
         userName={userName}
+        open={sidebarOpen}
+        onClose={() => setSidebarOpen(false)}
       />
 
       <div className="main">
         <header className="main__header">
-          <PdfDropzone onUploadSuccess={handleUploadSuccess} />
-          <button className="app__logout" onClick={logout}>Logout</button>
+          <button className="main__menu" onClick={() => setSidebarOpen(true)} aria-label="Open conversations">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              <path d="M4 6h16M4 12h16M4 18h16" />
+            </svg>
+          </button>
+          <DocumentSelector
+            documents={documents}
+            activeId={activeDocumentId}
+            onSelect={setActiveDocumentId}
+            onDelete={handleDeleteDocument}
+          />
+          <div className="main__actions">
+            <PdfDropzone onUploadSuccess={handleUploadSuccess} />
+            <button className="app__logout" onClick={logout}>Log out</button>
+          </div>
         </header>
-
-        <DocumentSelector
-          documents={documents}
-          activeId={activeDocumentId}
-          onSelect={setActiveDocumentId}
-          onDelete={handleDeleteDocument}
-        />
 
         <main className="app__chat">
           {historyLoading && (
@@ -136,16 +153,44 @@ function ChatPage() {
           )}
           {isEmpty && (
             <div className="chat__empty">
-              <div className="chat__empty-icon">
-                <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
-                  <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z" />
-                </svg>
-              </div>
-              <p>{activeDocumentId ? "Ask anything about this document" : "Upload a PDF to get started"}</p>
+              {activeDocument ? (
+                <>
+                  <h2 className="chat__empty-title">What do you want to know?</h2>
+                  <p className="chat__empty-text">
+                    Ask anything about <strong>{activeDocument.filename}</strong>. Try one of these to start:
+                  </p>
+                  <div className="chat__suggestions">
+                    {SUGGESTIONS.map((s) => (
+                      <button key={s} className="chat__suggestion" onClick={() => sendMessage(s)} disabled={inputDisabled}>
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                </>
+              ) : documents.length > 0 ? (
+                <>
+                  <h2 className="chat__empty-title">Pick a document to start</h2>
+                  <p className="chat__empty-text">
+                    Select one of your documents at the top, or upload a new PDF.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <h2 className="chat__empty-title">Upload a PDF to get started</h2>
+                  <p className="chat__empty-text">
+                    AskMyDocs reads your document so you can ask questions about it in plain language.
+                  </p>
+                  <PdfDropzone variant="hero" onUploadSuccess={handleUploadSuccess} />
+                </>
+              )}
             </div>
           )}
           <MessageList messages={allMessages} />
-          <ChatInput onSend={sendMessage} disabled={loading || historyLoading || !activeDocumentId} />
+          <ChatInput
+            onSend={sendMessage}
+            disabled={inputDisabled}
+            placeholder={activeDocumentId ? "Ask anything about this document…" : "Select or upload a PDF to start asking"}
+          />
         </main>
       </div>
     </div>

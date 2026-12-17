@@ -66,7 +66,7 @@ export function ProfilePage() {
     <div className="profile">
       <div className="profile__card">
         <div className="profile__header">
-          <button className="profile__back" onClick={() => navigate("/")} type="button">← Back</button>
+          <button className="profile__back" onClick={() => navigate("/")} type="button">← Back to chat</button>
           <h1 className="profile__title">Account settings</h1>
         </div>
 
