@@ -38,7 +38,7 @@ def build_rag_graph(model) -> StateGraph:
 
     async def generate_node(state: RAGState) -> dict:
         response = await model.ainvoke(state["answer"])
-        return {"answer": response.content}
+        return {"answer": response.text}
 
     graph = StateGraph(RAGState)
     graph.add_node("retrieve", retrieve_node)

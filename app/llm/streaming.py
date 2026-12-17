@@ -20,6 +20,8 @@ async def stream_graph_events(
     with translate_provider_errors():
         async for event in graph.astream_events(initial_state, config, version="v2"):
             if event["event"] == "on_chat_model_stream":
-                token = event["data"]["chunk"].content
+                # Gemini 3 sends content as a list of blocks, not a string;
+                # .text joins the text blocks and drops reasoning ones.
+                token = event["data"]["chunk"].text
                 if token:
                     yield token
