@@ -28,6 +28,11 @@ class ConflictError(DomainError):
     status_code = 409
 
 
+class RateLimitError(DomainError):
+    """Usage limit exceeded (e.g. the LLM provider's quota)."""
+    status_code = 429
+
+
 class PermissionDeniedError(DomainError):
     """Caller is not allowed to perform this action."""
     status_code = 403

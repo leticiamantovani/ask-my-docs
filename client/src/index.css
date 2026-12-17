@@ -511,6 +511,8 @@ body { margin: 0; background: var(--bg); }
 }
 @keyframes blink { 50% { opacity: 0; } }
 
+.message__error { color: var(--error); font-size: 0.85em; }
+
 .message__thinking {
   display: inline-flex;
   align-items: center;

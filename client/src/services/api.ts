@@ -2,6 +2,10 @@ import type { Conversation, Document } from "../types"
 
 const BASE_URL = import.meta.env.VITE_API_URL ?? "http://localhost:8000"
 
+// Mirrors STREAM_ERROR_MARKER in app/schema/chat.py: everything after it in
+// the chat stream is an error message, not answer text.
+const STREAM_ERROR_MARKER = "\x1e"
+
 function getToken(): string | null {
   return localStorage.getItem("token")
 }
@@ -208,20 +212,38 @@ export async function streamChat(
     signal,
   })
 
-  await assertOk(response)
+  if (!response.ok) {
+    handleUnauthorized(response)
+    const data = await response.json().catch(() => ({}))
+    throw new Error(data.detail ?? `HTTP ${response.status}`)
+  }
 
   const newConversationId = response.headers.get("X-Conversation-ID") ?? conversationId ?? ""
 
   const reader = response.body!.getReader()
   const decoder = new TextDecoder()
+  let streamError: string | null = null
 
   while (true) {
     const { done, value } = await reader.read()
     if (done) break
-    onChunk(decoder.decode(value, { stream: true }))
+    const text = decoder.decode(value, { stream: true })
+    if (streamError !== null) {
+      streamError += text
+      continue
+    }
+    const markerAt = text.indexOf(STREAM_ERROR_MARKER)
+    if (markerAt === -1) {
+      onChunk(text)
+      continue
+    }
+    if (markerAt > 0) onChunk(text.slice(0, markerAt))
+    streamError = text.slice(markerAt + STREAM_ERROR_MARKER.length)
   }
 
+  // The backend created the conversation before failing, so promote its ID either way.
   onDone(newConversationId)
+  if (streamError !== null) throw new Error(streamError)
 }
 
 export async function uploadPdf(file: File): Promise<Document> {

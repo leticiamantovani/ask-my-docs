@@ -23,6 +23,12 @@ class Settings(BaseSettings):
     max_pdf_pages: int = int(os.getenv("MAX_PDF_PAGES", "100"))
     max_pdf_chars: int = int(os.getenv("MAX_PDF_CHARS", "300000"))
 
+    # Gemini models, overridable per environment. The embedding model is baked
+    # into every stored vector: changing it leaves existing documents
+    # unsearchable until re-uploaded.
+    chat_model: str = os.getenv("CHAT_MODEL", "gemini-2.5-flash")
+    embedding_model: str = os.getenv("EMBEDDING_MODEL", "models/gemini-embedding-001")
+
     # Chunks embedded per round-trip; also the ceiling on indexing memory.
     index_batch_size: int = int(os.getenv("INDEX_BATCH_SIZE", "128"))
 

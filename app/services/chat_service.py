@@ -4,14 +4,15 @@ from uuid import UUID, uuid4
 
 from sqlalchemy.ext.asyncio import AsyncSession
 
+from app.core.exceptions import DomainError
 from app.db.models import Conversation, Message
 from app.llm.streaming import stream_graph_events
 from app.rag.pipeline import RAGState, get_rag_graph
 from app.repository.document_repository import DocumentRepository
 from app.repository.message_repository import MessageRepository
+from app.schema.chat import STREAM_ERROR_MARKER
 
 logger = logging.getLogger(__name__)
-
 
 
 class ChatService:
@@ -71,13 +72,20 @@ class ChatService:
 
         logger.info("Starting stream for conversation=%s user=%s", conversation.id, user_id)
         buffer: list[str] = []
+        # The 200 is already on the wire: raising would only drop the connection
+        # and leave the client waiting, so failures are reported in-band.
         try:
             async for token in stream_graph_events(get_rag_graph(), initial_state, run_id, user_id):
                 buffer.append(token)
                 yield token
+        except DomainError as exc:
+            logger.warning("Stream failed for conversation=%s: %s", conversation.id, exc)
+            yield STREAM_ERROR_MARKER + str(exc)
         except Exception:
             logger.exception("Stream failed for conversation=%s", conversation.id)
-            raise
+            yield STREAM_ERROR_MARKER + (
+                "Something went wrong while generating the answer. Please try again."
+            )
         finally:
             if buffer:
                 await self.message_repo.save(conversation.id, "".join(buffer), "assistant")

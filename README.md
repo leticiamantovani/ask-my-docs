@@ -224,6 +224,8 @@ DATABASE_URL=postgresql+asyncpg://user:password@host/dbname?ssl=require
 
 # Google Gemini (LLM + embeddings)
 GOOGLE_API_KEY=your-google-api-key
+CHAT_MODEL=gemini-2.5-flash                     # optional, this is the default
+EMBEDDING_MODEL=models/gemini-embedding-001     # optional; changing it requires re-uploading documents
 
 # LangSmith (tracing + prompt versioning)
 LANGCHAIN_TRACING_V2=true

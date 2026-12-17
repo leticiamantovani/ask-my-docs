@@ -79,6 +79,16 @@ export function useChat({ sessionKey, conversationId, documentId }: UseChatOptio
           },
           controller.signal
         )
+      } catch (err) {
+        if (controller.signal.aborted) return
+        // fetch rejects with a TypeError when the connection itself drops.
+        const error =
+          err instanceof Error && !(err instanceof TypeError)
+            ? err.message
+            : "Connection lost. Please try again."
+        setMessages((prev) =>
+          prev.map((m) => (m.id === assistantId ? { ...m, streaming: false, error } : m))
+        )
       } finally {
         setLoading(false)
       }

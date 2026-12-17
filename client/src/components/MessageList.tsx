@@ -19,6 +19,7 @@ export function MessageList({ messages }: Props) {
         <div key={msg.id} className={`message message--${msg.role}`}>
           <div className="message__bubble">
             <ReactMarkdown>{msg.content}</ReactMarkdown>
+            {msg.error && <p className="message__error">{msg.error}</p>}
             {msg.streaming && msg.content === "" && (
               <span className="message__thinking">
                 <span /><span /><span />
