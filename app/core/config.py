@@ -29,6 +29,11 @@ class Settings(BaseSettings):
     chat_model: str = os.getenv("CHAT_MODEL", "gemini-3.5-flash-lite")
     embedding_model: str = os.getenv("EMBEDDING_MODEL", "models/gemini-embedding-001")
 
+    # Chunk geometry for new uploads. Documents already indexed keep the size
+    # they were split with until re-uploaded.
+    chunk_size: int = int(os.getenv("CHUNK_SIZE", "500"))
+    chunk_overlap: int = int(os.getenv("CHUNK_OVERLAP", "50"))
+
     # Chunks embedded per round-trip; also the ceiling on indexing memory.
     index_batch_size: int = int(os.getenv("INDEX_BATCH_SIZE", "128"))
 

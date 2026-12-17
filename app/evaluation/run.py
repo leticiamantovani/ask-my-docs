@@ -264,9 +264,10 @@ async def run(args: argparse.Namespace) -> None:
         chunk_counts = {}
         for document, collection_name in collections.items():
             with open(args.golden.parent / document, "rb") as stream:
-                chunk_counts[document] = await index_chunks(
-                    iter_chunks(iter_pdf_pages(stream)), collection_name
+                chunks = iter_chunks(
+                    iter_pdf_pages(stream), args.chunk_size, args.chunk_overlap
                 )
+                chunk_counts[document] = await index_chunks(chunks, collection_name)
 
         evaluators = [retrieval]
         if not args.retrieval_only:
@@ -284,6 +285,8 @@ async def run(args: argparse.Namespace) -> None:
                 "embedding_model": settings.embedding_model,
                 "judge_model": None if args.retrieval_only else args.judge_model,
                 "top_k": TOP_K,
+                "chunk_size": args.chunk_size,
+                "chunk_overlap": args.chunk_overlap,
                 "chunks_per_document": chunk_counts,
                 "prompt": "local" if args.local_prompt else "hub",
             },
@@ -318,6 +321,8 @@ def main() -> None:
     parser.add_argument("--judge-model", default=JUDGE_MODEL)
     parser.add_argument("--prefix", default="rag", help="experiment name prefix")
     parser.add_argument("--description", help="what changed in this run")
+    parser.add_argument("--chunk-size", type=int, default=settings.chunk_size)
+    parser.add_argument("--chunk-overlap", type=int, default=settings.chunk_overlap)
     parser.add_argument("--local-prompt", action="store_true",
                         help="use app/rag/prompts.py instead of the published Hub prompt")
     parser.add_argument("--repetitions", type=int, default=1,

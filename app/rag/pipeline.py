@@ -23,10 +23,23 @@ class RAGState(TypedDict):
     user_name: str | None
 
 
+def _label(doc: Document) -> str:
+    """Where an excerpt sits in the document, so fragments can be told apart.
+
+    Chunks indexed before page/section metadata existed get no label.
+    """
+    parts = []
+    if "page" in doc.metadata:
+        parts.append(f"page {doc.metadata['page']}")
+    if "section" in doc.metadata:
+        parts.append(doc.metadata["section"])
+    return f"[{' · '.join(parts)}]\n" if parts else ""
+
+
 def build_rag_graph(model) -> StateGraph:
     async def retrieve_node(state: RAGState) -> dict:
         documents = await retrieve(state["question"], state["collection_name"])
-        context = "\n\n".join(doc.page_content for doc in documents)
+        context = "\n\n".join(_label(doc) + doc.page_content for doc in documents)
         return {"documents": documents, "context": context}
 
     async def augment_node(state: RAGState) -> dict:

@@ -25,7 +25,10 @@ def test_validate_pdf_header_rejects_a_disguised_file():
 
 def test_iter_pdf_pages_yields_one_page_at_a_time():
     stream = io.BytesIO(make_pdf(["first page", "second page"]))
-    assert list(iter_pdf_pages(stream)) == ["first page", "second page"]
+    assert [(p.number, p.text) for p in iter_pdf_pages(stream)] == [
+        (1, "first page"),
+        (2, "second page"),
+    ]
 
 
 def test_page_limit_is_enforced(monkeypatch):
@@ -53,3 +56,11 @@ def test_iter_pdf_pages_is_lazy(monkeypatch):
     pages = iter_pdf_pages(stream)  # no exception yet
     with pytest.raises(ValidationError):
         next(pages)
+
+
+def test_clean_text_drops_lines_without_words_and_extra_spaces():
+    from app.ingestion.loader import clean_text
+
+    raw = "LETICIA  MANTOVANI\n:\n:\n  •  \nCut deployment time by 40%   \n"
+
+    assert clean_text(raw) == "LETICIA MANTOVANI\nCut deployment time by 40%"
