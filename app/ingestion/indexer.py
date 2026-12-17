@@ -5,6 +5,7 @@ from langchain_core.documents import Document
 
 from app.core.config import settings
 from app.db.vector_store import get_vector_store
+from app.llm.client import translate_provider_errors
 
 
 async def index_chunks(chunks: Iterable[Document], collection_name: str) -> int:
@@ -18,15 +19,17 @@ async def index_chunks(chunks: Iterable[Document], collection_name: str) -> int:
 
     indexed = 0
     batch: list[Document] = []
-    for chunk in chunks:
-        batch.append(chunk)
-        if len(batch) >= settings.index_batch_size:
+    # add_documents is where the embedding API gets called.
+    with translate_provider_errors():
+        for chunk in chunks:
+            batch.append(chunk)
+            if len(batch) >= settings.index_batch_size:
+                await asyncio.to_thread(vector_store.add_documents, batch)
+                indexed += len(batch)
+                batch = []
+
+        if batch:
             await asyncio.to_thread(vector_store.add_documents, batch)
             indexed += len(batch)
-            batch = []
-
-    if batch:
-        await asyncio.to_thread(vector_store.add_documents, batch)
-        indexed += len(batch)
 
     return indexed

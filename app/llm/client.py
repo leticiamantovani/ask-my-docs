@@ -1,3 +1,5 @@
+from collections.abc import Iterator
+from contextlib import contextmanager
 from functools import lru_cache
 
 from google.genai.errors import APIError
@@ -5,6 +7,7 @@ from langchain.chat_models import init_chat_model
 from langchain_google_genai import GoogleGenerativeAIEmbeddings
 
 from app.core.config import settings
+from app.core.exceptions import RateLimitError
 
 
 @lru_cache(maxsize=1)
@@ -23,7 +26,20 @@ def get_model():
     return init_chat_model(settings.chat_model, model_provider="google_genai", max_retries=2)
 
 
-def is_rate_limited(exc: BaseException) -> bool:
+@contextmanager
+def translate_provider_errors() -> Iterator[None]:
+    """Turn the provider's quota errors into RateLimitError; anything else passes through."""
+    try:
+        yield
+    except Exception as exc:
+        if _is_rate_limited(exc):
+            raise RateLimitError(
+                "The AI usage limit was reached. Please try again in a few minutes."
+            ) from exc
+        raise
+
+
+def _is_rate_limited(exc: BaseException) -> bool:
     # langchain-google-genai wraps the SDK error, so the HTTP code sits on the cause.
     current: BaseException | None = exc
     while current is not None:

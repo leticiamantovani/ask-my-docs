@@ -4,7 +4,7 @@ from uuid import uuid4
 import pytest
 
 from app.core.config import settings
-from app.core.exceptions import PayloadTooLargeError, ValidationError
+from app.core.exceptions import PayloadTooLargeError, RateLimitError, ValidationError
 from app.services import upload_service
 from tests.pdf_fixtures import make_pdf
 
@@ -85,3 +85,15 @@ async def _boom(chunks, collection_name):
 
 async def _zero(chunks, collection_name):
     return 0
+
+
+@pytest.mark.asyncio
+async def test_rate_limit_is_not_reported_as_a_corrupt_pdf(monkeypatch):
+    async def rate_limited(chunks, collection_name):
+        raise RateLimitError("Limit reached.")
+
+    monkeypatch.setattr(upload_service, "index_chunks", rate_limited)
+    db = FakeDb()
+    with pytest.raises(RateLimitError):
+        await upload(make_pdf(["ok"]), db)
+    assert db.executed, "the half-written collection should be cleaned up"

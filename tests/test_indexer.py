@@ -3,7 +3,9 @@ import pytest
 from langchain_core.documents import Document
 
 from app.core.config import settings
+from app.core.exceptions import RateLimitError
 from app.ingestion import indexer
+from tests.provider_errors import provider_error
 
 
 class FakeVectorStore:
@@ -65,3 +67,13 @@ async def test_source_is_consumed_lazily(store, monkeypatch):
 
     await indexer.index_chunks(source(), "col")
     assert store.batches == [2, 2, 2]
+
+
+@pytest.mark.asyncio
+async def test_embedding_quota_error_becomes_rate_limit_error(store):
+    def quota_exceeded(docs):
+        raise provider_error(429)
+
+    store.add_documents = quota_exceeded
+    with pytest.raises(RateLimitError, match="usage limit"):
+        await indexer.index_chunks([Document(page_content="c")], "col")

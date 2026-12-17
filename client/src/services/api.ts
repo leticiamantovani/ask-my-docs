@@ -22,10 +22,13 @@ function handleUnauthorized(response: Response): void {
   }
 }
 
-async function assertOk(response: Response, message?: string): Promise<void> {
+async function assertOk(response: Response, fallback?: string): Promise<void> {
   if (!response.ok) {
     handleUnauthorized(response)
-    throw new Error(message ?? `HTTP ${response.status}`)
+    const data = await response.json().catch(() => ({}))
+    // FastAPI's own 422s send `detail` as a list of field errors, not a sentence.
+    const detail = typeof data.detail === "string" ? data.detail : null
+    throw new Error(detail ?? fallback ?? `HTTP ${response.status}`)
   }
 }
 
@@ -61,11 +64,7 @@ export async function updateProfile(name: string, email: string): Promise<UserPr
     headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ name, email }),
   })
-  if (!response.ok) {
-    handleUnauthorized(response)
-    const data = await response.json().catch(() => ({}))
-    throw new Error(data.detail ?? `HTTP ${response.status}`)
-  }
+  await assertOk(response)
   return response.json()
 }
 
@@ -75,11 +74,7 @@ export async function updatePassword(current_password: string, new_password: str
     headers: { "Content-Type": "application/json", ...authHeaders() },
     body: JSON.stringify({ current_password, new_password }),
   })
-  if (!response.ok) {
-    handleUnauthorized(response)
-    const data = await response.json().catch(() => ({}))
-    throw new Error(data.detail ?? `HTTP ${response.status}`)
-  }
+  await assertOk(response)
 }
 
 export async function login(email: string, password: string): Promise<void> {
@@ -212,11 +207,7 @@ export async function streamChat(
     signal,
   })
 
-  if (!response.ok) {
-    handleUnauthorized(response)
-    const data = await response.json().catch(() => ({}))
-    throw new Error(data.detail ?? `HTTP ${response.status}`)
-  }
+  await assertOk(response)
 
   const newConversationId = response.headers.get("X-Conversation-ID") ?? conversationId ?? ""
 

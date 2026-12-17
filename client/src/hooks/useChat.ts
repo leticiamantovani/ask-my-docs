@@ -16,20 +16,29 @@ export function useChat({ sessionKey, conversationId, documentId }: UseChatOptio
   const [messages, setMessages] = useState<Message[]>([])
   const [activeConversationId, setActiveConversationId] = useState<string | null>(conversationId)
   const [loading, setLoading] = useState(false)
-  const [historyLoading, setHistoryLoading] = useState(false)
+  const [historyLoading, setHistoryLoading] = useState(conversationId !== null)
+  const [prevSessionKey, setPrevSessionKey] = useState(sessionKey)
   const abortRef = useRef<AbortController | null>(null)
 
-  // Reset + optionally load history whenever the user switches session.
-  useEffect(() => {
-    abortRef.current?.abort()
+  // Reset whenever the user switches session. Done during render rather than
+  // in the effect below so the stale session never paints.
+  // sessionKey is the only trigger — not conversationId directly,
+  // so promoting a new-conversation ID doesn't cause a reset.
+  if (sessionKey !== prevSessionKey) {
+    setPrevSessionKey(sessionKey)
     setMessages([])
     setActiveConversationId(conversationId)
     setLoading(false)
+    setHistoryLoading(conversationId !== null)
+  }
+
+  // Cancel the previous session's stream and load the new one's history.
+  useEffect(() => {
+    abortRef.current?.abort()
 
     if (!conversationId) return
 
     let cancelled = false
-    setHistoryLoading(true)
 
     getConversationMessages(conversationId)
       .then((apiMessages) => {
@@ -42,8 +51,6 @@ export function useChat({ sessionKey, conversationId, documentId }: UseChatOptio
       .finally(() => { if (!cancelled) setHistoryLoading(false) })
 
     return () => { cancelled = true }
-  // sessionKey is the only trigger — not conversationId directly,
-  // so promoting a new-conversation ID doesn't cause a reset.
   // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [sessionKey])
 
