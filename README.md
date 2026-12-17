@@ -77,7 +77,7 @@ question
 [augment]   →  fetch prompt from LangSmith → format with context + history + question
   │
   ▼
-[generate]  →  Google Gemini 2.5 Flash → stream tokens back to client
+[generate]  →  Google Gemini 3.5 Flash-Lite → stream tokens back to client
 ```
 
 ---
@@ -87,7 +87,7 @@ question
 | Layer | Technology |
 |---|---|
 | Backend | FastAPI, Python 3.11+ |
-| LLM | Google Gemini 2.5 Flash |
+| LLM | Google Gemini 3.5 Flash-Lite |
 | Embeddings | Google Gemini Embedding (768-dim) |
 | Orchestration | LangChain, LangGraph |
 | Vector store | PostgreSQL + pgvector extension |
@@ -224,7 +224,7 @@ DATABASE_URL=postgresql+asyncpg://user:password@host/dbname?ssl=require
 
 # Google Gemini (LLM + embeddings)
 GOOGLE_API_KEY=your-google-api-key
-CHAT_MODEL=gemini-2.5-flash                     # optional, this is the default
+CHAT_MODEL=gemini-3.5-flash-lite                # optional, this is the default
 EMBEDDING_MODEL=models/gemini-embedding-001     # optional; changing it requires re-uploading documents
 
 # LangSmith (tracing + prompt versioning)
@@ -324,7 +324,7 @@ RAGState = {
 
 1. **`retrieve`** — embeds the question via Google Gemini Embedding, runs similarity search in PGVector (top-10 chunks), concatenates results into `context`
 2. **`augment`** — fetches the active prompt template from LangSmith (with caching), formats it with `context`, `history`, `question`, and `user_name`
-3. **`generate`** — calls Google Gemini 2.5 Flash, streams tokens back via `on_chat_model_stream` events
+3. **`generate`** — calls Google Gemini 3.5 Flash-Lite, streams tokens back via `on_chat_model_stream` events
 
 Streaming is handled through SSE: the `chat` router returns a `StreamingResponse`, and the frontend consumes it with `ReadableStream`.
 

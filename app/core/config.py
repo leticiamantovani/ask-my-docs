@@ -26,7 +26,7 @@ class Settings(BaseSettings):
     # Gemini models, overridable per environment. The embedding model is baked
     # into every stored vector: changing it leaves existing documents
     # unsearchable until re-uploaded.
-    chat_model: str = os.getenv("CHAT_MODEL", "gemini-2.5-flash")
+    chat_model: str = os.getenv("CHAT_MODEL", "gemini-3.5-flash-lite")
     embedding_model: str = os.getenv("EMBEDDING_MODEL", "models/gemini-embedding-001")
 
     # Chunks embedded per round-trip; also the ceiling on indexing memory.
