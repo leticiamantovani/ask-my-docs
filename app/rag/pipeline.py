@@ -2,6 +2,7 @@ from functools import lru_cache
 from typing import TypedDict
 from uuid import UUID
 
+from langchain_core.documents import Document
 from langgraph.graph import END, StateGraph
 
 from app.db.models import Message
@@ -15,6 +16,7 @@ class RAGState(TypedDict):
     collection_name: str
     conversation_id: UUID
     history: list[Message]
+    documents: list[Document]
     context: str
     answer: str
     user_id: str | None
@@ -23,8 +25,9 @@ class RAGState(TypedDict):
 
 def build_rag_graph(model) -> StateGraph:
     async def retrieve_node(state: RAGState) -> dict:
-        context = await retrieve(state["question"], state["collection_name"])
-        return {"context": context}
+        documents = await retrieve(state["question"], state["collection_name"])
+        context = "\n\n".join(doc.page_content for doc in documents)
+        return {"documents": documents, "context": context}
 
     async def augment_node(state: RAGState) -> dict:
         prompt = await build_prompt(

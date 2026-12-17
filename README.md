@@ -348,10 +348,11 @@ Prompts are stored and versioned externally in [LangSmith Hub](https://smith.lan
 - Supports **emergency override**: `PROMPT_FORCE_VERSION` pins all users to a specific version
 - Supports **A/B testing**: `PROMPT_EXPERIMENT_VERSION` + `PROMPT_EXPERIMENT_ROLLOUT` route a percentage of users to an experimental prompt (bucketed by MD5 hash of `user_id`)
 
-To push a new prompt version to LangSmith:
+The prompt text lives in `app/rag/prompts.py`. Score an edit against the golden set before publishing it, since production picks up the new latest version within the cache TTL:
 
 ```bash
-python app/scripts/push_prompt.py
+python -m app.evaluation.run --local-prompt --prefix my-change
+python -m app.scripts.push_prompt
 ```
 
 ---

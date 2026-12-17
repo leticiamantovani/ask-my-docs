@@ -1,3 +1,6 @@
+import pytest
+from langchain_core.prompts import PromptTemplate
+
 from app.services.prompt_registry import PromptRegistry
 
 
@@ -24,3 +27,18 @@ def test_resolve_flag_is_deterministic(monkeypatch):
     result_a = PromptRegistry._resolve_flag("stable-user-id")
     result_b = PromptRegistry._resolve_flag("stable-user-id")
     assert result_a == result_b
+
+
+@pytest.mark.asyncio
+async def test_override_is_served_instead_of_the_hub(monkeypatch):
+    monkeypatch.setattr("app.services.prompt_registry.Client", lambda: None)
+    registry = PromptRegistry()
+    local = PromptTemplate.from_template("local {question}")
+
+    async def fail_fetch(*args):
+        raise AssertionError("the Hub must not be called for an overridden prompt")
+
+    monkeypatch.setattr(registry, "_fetch", fail_fetch)
+    registry.override("rag-prompt", local)
+
+    assert await registry.resolve("rag-prompt", user_id="any-user") is local

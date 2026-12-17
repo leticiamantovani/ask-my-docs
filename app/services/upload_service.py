@@ -5,11 +5,17 @@ from fastapi import UploadFile
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import settings
-from app.core.exceptions import DomainError, PayloadTooLargeError, ValidationError
+from app.core.exceptions import (
+    DomainError,
+    PayloadTooLargeError,
+    ServiceUnavailableError,
+    ValidationError,
+)
 from app.db.models.documents import Document
 from app.ingestion.indexer import index_chunks
 from app.ingestion.loader import iter_pdf_pages, stream_size, validate_pdf_header
 from app.ingestion.splitter import iter_chunks
+from app.llm.client import is_provider_error
 from app.repository.document_repository import DocumentRepository
 from app.schema.documents import DocumentResponse
 
@@ -45,9 +51,16 @@ async def upload_pdf_service(
     except DomainError:
         await _drop_collection(db, collection_name)
         raise
-    except Exception:
-        logger.exception("failed to parse PDF user=%s file=%s", user_id, file.filename)
+    except Exception as exc:
         await _drop_collection(db, collection_name)
+        # An embedding API failure (e.g. an invalid API key) says nothing about
+        # the PDF, so it must not be reported as a corrupt file.
+        if is_provider_error(exc):
+            logger.exception("embedding failed user=%s file=%s", user_id, file.filename)
+            raise ServiceUnavailableError(
+                "The AI service is unavailable right now. Please try again later."
+            ) from exc
+        logger.exception("failed to parse PDF user=%s file=%s", user_id, file.filename)
         raise ValidationError(
             "Could not read the PDF file. Make sure it is a valid, non-corrupted PDF."
         )

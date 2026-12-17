@@ -4,9 +4,15 @@ from uuid import uuid4
 import pytest
 
 from app.core.config import settings
-from app.core.exceptions import PayloadTooLargeError, RateLimitError, ValidationError
+from app.core.exceptions import (
+    PayloadTooLargeError,
+    RateLimitError,
+    ServiceUnavailableError,
+    ValidationError,
+)
 from app.services import upload_service
 from tests.pdf_fixtures import make_pdf
+from tests.provider_errors import provider_error
 
 USER = uuid4()
 
@@ -95,5 +101,17 @@ async def test_rate_limit_is_not_reported_as_a_corrupt_pdf(monkeypatch):
     monkeypatch.setattr(upload_service, "index_chunks", rate_limited)
     db = FakeDb()
     with pytest.raises(RateLimitError):
+        await upload(make_pdf(["ok"]), db)
+    assert db.executed, "the half-written collection should be cleaned up"
+
+
+@pytest.mark.asyncio
+async def test_invalid_api_key_is_not_reported_as_a_corrupt_pdf(monkeypatch):
+    async def bad_key(chunks, collection_name):
+        raise provider_error(400)
+
+    monkeypatch.setattr(upload_service, "index_chunks", bad_key)
+    db = FakeDb()
+    with pytest.raises(ServiceUnavailableError, match="AI service"):
         await upload(make_pdf(["ok"]), db)
     assert db.executed, "the half-written collection should be cleaned up"

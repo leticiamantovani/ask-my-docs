@@ -33,6 +33,11 @@ class RateLimitError(DomainError):
     status_code = 429
 
 
+class ServiceUnavailableError(DomainError):
+    """An upstream dependency (e.g. the LLM provider) failed or is misconfigured."""
+    status_code = 503
+
+
 class PermissionDeniedError(DomainError):
     """Caller is not allowed to perform this action."""
     status_code = 403

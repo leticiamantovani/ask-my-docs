@@ -1,27 +1,80 @@
 [
   {
     "question": "How many years of experience does Leticia have?",
-    "ground_truth": "She has over 6 years of experience in backend engineering, cloud architecture, and AI-powered systems.",
-    "collection_name": "user_91a3be33-c07d-4696-84a4-8deef5bd2078_46707f85-63a1-4466-9427-71ac9f76e40c"
+    "ground_truth": "She has 6+ years of production experience spanning cloud infrastructure, backend systems and LLM applications.",
+    "document": "documents/resume.pdf",
+    "evidence": ["6+ years"]
   },
   {
     "question": "By how much did she improve API performance?",
-    "ground_truth": "She improved API performance by 65%, achieving 65% faster response times through optimized database queries.",
-    "collection_name": "user_91a3be33-c07d-4696-84a4-8deef5bd2078_46707f85-63a1-4466-9427-71ac9f76e40c"
+    "ground_truth": "She made API responses 65% faster by profiling and rewriting inefficient database queries.",
+    "document": "documents/resume.pdf",
+    "evidence": ["65%"]
   },
   {
     "question": "How many events per day does the scheduling system process?",
     "ground_truth": "The scheduling system processes over 100,000 events per day.",
-    "collection_name": "user_91a3be33-c07d-4696-84a4-8deef5bd2078_46707f85-63a1-4466-9427-71ac9f76e40c"
+    "document": "documents/resume.pdf",
+    "evidence": ["100,000"]
   },
   {
-    "question": "At which company did she work as Backend Developer & AI Engineer, and during what period?",
-    "ground_truth": "At Anota AI, from February 2024 to September 2025.",
-    "collection_name": "user_91a3be33-c07d-4696-84a4-8deef5bd2078_46707f85-63a1-4466-9427-71ac9f76e40c"
+    "question": "At which company did she work as AI Engineer, and during what period?",
+    "ground_truth": "At iFood, from 02/2024 to 01/2026.",
+    "document": "documents/resume.pdf",
+    "evidence": ["iFood", "02/2024 - 01/2026"]
   },
   {
     "question": "What reduction in deployment time did she achieve on the CI/CD pipelines?",
-    "ground_truth": "A 40% reduction in deployment time, achieved by optimizing CI/CD pipelines on GCP.",
-    "collection_name": "user_91a3be33-c07d-4696-84a4-8deef5bd2078_46707f85-63a1-4466-9427-71ac9f76e40c"
+    "ground_truth": "A 40% reduction in deployment time, by redesigning CI/CD pipelines on GCP.",
+    "document": "documents/resume.pdf",
+    "evidence": ["deployment time by 40%"]
+  },
+  {
+    "question": "How did she improve the accuracy of LLM transaction classification?",
+    "ground_truth": "Accuracy went from 55% to 85% across 30+ categories, by building a labeled ground-truth dataset and retrieving the closest labeled examples via pgvector top-k search as few-shot context.",
+    "document": "documents/resume.pdf",
+    "evidence": ["55% to 85%", "pgvector top-k"]
+  },
+  {
+    "question": "What does the MCP server she built at Aries Solutions do?",
+    "ground_truth": "It exposes e-commerce workflows (Avalara, Kibo) as LLM tools, letting engineers debug production via natural language.",
+    "document": "documents/resume.pdf",
+    "evidence": ["Avalara, Kibo"]
+  },
+  {
+    "question": "Which payment provider did she integrate at SoluCX?",
+    "ground_truth": "Stripe, for payments, billing and subscription management.",
+    "document": "documents/resume.pdf",
+    "evidence": ["Integrated Stripe"]
+  },
+  {
+    "question": "Which companies did she work at before iFood?",
+    "ground_truth": "SoluCX (Software Engineer, 02/2023 - 02/2024) and iClubs (Software Engineer & Solutions Architect, 06/2020 - 02/2023).",
+    "document": "documents/resume.pdf",
+    "evidence": ["SoluCX", "iClubs"]
+  },
+  {
+    "question": "What degrees does she hold?",
+    "ground_truth": "A Bachelor's degree in Computer Science and an Associate's degree in Systems Analysis and Development, both from Universidade Anhembi Morumbi.",
+    "document": "documents/resume.pdf",
+    "evidence": ["Bachelor's degree, Computer Science", "Associate's degree"]
+  },
+  {
+    "question": "Which languages does she speak?",
+    "ground_truth": "English (proficient), Portuguese (native) and Spanish (read/comprehend).",
+    "document": "documents/resume.pdf",
+    "evidence": ["Portuguese Native"]
+  },
+  {
+    "question": "Which vector databases does she list among her skills?",
+    "ground_truth": "pgvector, Pinecone, Chroma and Qdrant.",
+    "document": "documents/resume.pdf",
+    "evidence": ["Pinecone, Chroma, Qdrant"]
+  },
+  {
+    "question": "What is her salary expectation?",
+    "ground_truth": "The document does not contain this information.",
+    "document": "documents/resume.pdf",
+    "evidence": []
   }
 ]

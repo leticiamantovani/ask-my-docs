@@ -39,11 +39,21 @@ def translate_provider_errors() -> Iterator[None]:
         raise
 
 
+def is_provider_error(exc: BaseException) -> bool:
+    """True when the failure came from the provider's API (bad key, 5xx, ...)."""
+    return _provider_api_error(exc) is not None
+
+
 def _is_rate_limited(exc: BaseException) -> bool:
+    api_error = _provider_api_error(exc)
+    return api_error is not None and api_error.code == 429
+
+
+def _provider_api_error(exc: BaseException) -> APIError | None:
     # langchain-google-genai wraps the SDK error, so the HTTP code sits on the cause.
     current: BaseException | None = exc
     while current is not None:
-        if isinstance(current, APIError) and current.code == 429:
-            return True
+        if isinstance(current, APIError):
+            return current
         current = current.__cause__ or current.__context__
-    return False
+    return None

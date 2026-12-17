@@ -33,6 +33,7 @@ class PromptRegistry:
 
     def __init__(self) -> None:
         self._cache: dict[str, _CacheEntry] = {}
+        self._overrides: dict[str, BasePromptTemplate] = {}
         self._client = Client()
         self._force_version = os.getenv("PROMPT_FORCE_VERSION")
 
@@ -48,7 +49,12 @@ class PromptRegistry:
         1. PROMPT_FORCE_VERSION (emergency override via env var)
         2. feature flag by user_id (A/B experiment)
         3. latest version from Hub
+
+        A local override (see override()) bypasses all three.
         """
+        if prompt_name in self._overrides:
+            return self._overrides[prompt_name]
+
         flag_version = self._resolve_flag(user_id) if user_id else None
         effective_version = self._force_version or flag_version
         cache_key = f"{prompt_name}:{effective_version or 'latest'}"
@@ -62,6 +68,10 @@ class PromptRegistry:
             self._cache[cache_key] = _CacheEntry(prompt=prompt)
             logger.info("Prompt loaded from Hub: %s (version=%s)", prompt_name, effective_version or "latest")
             return prompt
+
+    def override(self, prompt_name: str, prompt: BasePromptTemplate) -> None:
+        """Serve a local prompt instead of the Hub copy, e.g. to evaluate an unpublished edit."""
+        self._overrides[prompt_name] = prompt
 
     async def invalidate(self, prompt_name: str, version: str | None = None) -> None:
         """Invalidates cache for a specific version or all entries for the given prompt."""

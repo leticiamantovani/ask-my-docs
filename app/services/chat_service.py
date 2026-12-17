@@ -64,6 +64,7 @@ class ChatService:
             "collection_name": collection_name,
             "conversation_id": conversation.id,
             "history": history,
+            "documents": [],
             "context": "",
             "answer": "",
             "user_id": user_id,

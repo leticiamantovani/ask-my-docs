@@ -1,6 +1,7 @@
 import asyncio
 
 from app.db.models import Message
+from app.rag.prompts import RAG_PROMPT_NAME
 from app.services.prompt_registry import PromptRegistry
 
 
@@ -12,7 +13,7 @@ async def build_prompt(
     user_name: str | None,
 ) -> str:
     registry = PromptRegistry.get()
-    prompt_template = await registry.resolve("rag-prompt", user_id=user_id)
+    prompt_template = await registry.resolve(RAG_PROMPT_NAME, user_id=user_id)
 
     history_block = "\n".join(f"{m.role}: {m.content}" for m in history)
     user_name_header = f"Hi {user_name},\n\n" if user_name else ""
